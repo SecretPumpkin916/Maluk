@@ -23,9 +23,14 @@ run = "./tools/build.sh"
 [tasks.run]
 description = "Boot Maluk in QEMU with a live serial console (Ctrl-C to exit)"
 depends = ["build"]
-# tools/run.sh uses `exec qemu ...` so terminal stdin reaches the guest COM1
-# directly.  Inline mise commands leave a shell layer that eats keystrokes.
-run = "./tools/run.sh"
+# console.exp uses expect's `interact` to put the TTY in raw mode.  A plain
+# terminal leaves keystrokes line-buffered, so the guest's byte-at-a-time
+# shell never sees them — typing appears to do nothing.
+run = "./tools/console.exp"
+
+[tasks.console]
+description = "Alias for run — interactive serial console"
+depends = ["run"]
 
 [tasks.run-uefi]
 description = "Boot the UEFI image in QEMU with OVMF (experimental path)"

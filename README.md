@@ -44,7 +44,7 @@ kernel deliberately, not accidentally.
 mise trust                    # once: trust this repo's mise.toml
 mise run setup                # create .venv + install pycdlib, idempotent
 mise run build                # fetch pinned Malus + assemble images
-mise run run                  # boot in QEMU with a live serial console
+mise run run                  # boot in QEMU, interactive serial console
 mise run verify               # headless boot + transcript assertions
 mise run utm                  # regenerate the MalukVM UTM bundle
 mise run all                  # build + verify + show next steps
@@ -54,7 +54,10 @@ mise run all                  # build + verify + show next steps
 This is PEP 668 safe — no `--break-system-packages`, no touching the system
 Python. It is idempotent and called automatically by `build` / `verify` / `utm`.  `mise run run` rebuilds first (via
 `depends`), so the image is never stale.
-Ctrl-C exits the console. Output: `dist/maluk.iso` (BIOS + UEFI El Torito)
+Ctrl-C exits the console.  The console runs through `tools/console.exp`
+(expect): it puts the TTY in raw mode so keystrokes reach the guest's
+byte-at-a-time shell.  A plain `qemu -serial stdio` from a canonical-mode
+terminal will show the prompt but ignore your typing. Output: `dist/maluk.iso` (BIOS + UEFI El Torito)
 and `dist/maluk-uefi.img`.
 
 The raw scripts (`tools/build.sh`, `tools/verify.sh`) still work directly if

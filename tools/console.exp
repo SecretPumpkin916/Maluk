@@ -1,0 +1,22 @@
+#!/usr/bin/env expect
+# Interactive serial console for Maluk.
+#
+# Why expect: QEMU's shell reads COM1 one byte at a time.  A plain terminal
+# in canonical (line-buffered) mode holds keystrokes until Enter, so nothing
+# reaches the guest until it is too late.  expect's `interact` puts the TTY
+# in raw mode and forwards every byte immediately — typing works.
+set timeout -1
+set root [file dirname [file dirname [file normalize $argv0]]]
+cd $root
+
+if {![file exists "dist/maluk.iso"]} {
+    puts "console: run tools/build.sh first"
+    exit 1
+}
+
+spawn qemu-system-x86_64 -m 512M -smp 2 -M q35 -display none -no-reboot \
+    -cdrom dist/maluk.iso -serial stdio
+
+# Wait for the shell prompt, then hand the terminal to the user.
+expect "malus> "
+interact
