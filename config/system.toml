@@ -1,0 +1,24 @@
+# Maluk system identity and kernel pin.
+
+[system]
+name = "Maluk"
+version = "0.1.0"
+codename = "Sela"
+volume_label = "MALUK"
+
+# The kernel release this distribution is built against.  Pinned on purpose:
+# a kernel upgrade is an explicit decision, never a side effect of a rebuild.
+[kernel]
+repository = "https://github.com/SecretPumpkin916/Malus.git"
+tag = "v0.3.0"
+
+# Programs copied into the boot filesystem by the image recipe.
+[[programs]]
+name = "sysinfo"
+source = "programs/sysinfo.s"
+description = "Report ABI version and uptime through syscalls"
+
+[[programs]]
+name = "hello"
+source = "programs/hello.s"
+description = "Minimal ring-3 hello world"

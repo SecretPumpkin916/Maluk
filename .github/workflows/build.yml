@@ -1,0 +1,31 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  system:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - name: Host tooling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld qemu-system-x86 python3-pip
+          python3 -m pip install --user pycdlib
+      - name: Build Maluk system
+        run: ./tools/build.sh
+      - name: Verify boot transcript
+        run: ./tools/verify.sh
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: maluk-images
+          path: |
+            dist/maluk.iso
+            dist/maluk-uefi.img
+          if-no-files-found: error

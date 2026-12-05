@@ -1,0 +1,55 @@
+# Maluk
+
+**The system layer built on Malus.**
+
+Malus is the kernel. Maluk is the distribution: the filesystem layout, the
+user programs, the boot recipes and the release machinery that turn that
+kernel into something you can actually hold — a bootable image with a shell,
+a filesystem and a point of view.
+
+```
+    ┌──────────────────────────────────────┐
+    │  Maluk  —  system / distribution     │  ← this repository
+    │  programs · sysroot · recipes · ISO  │
+    ├──────────────────────────────────────┤
+    │  Malus  —  kernel                    │  ← github.com/SecretPumpkin916/Malus
+    │  scheduler · paging · VFS · syscalls │
+    └──────────────────────────────────────┘
+```
+
+## Why a separate repository
+
+A kernel and a system have different rhythms. Malus changes when scheduling,
+paging or driver machinery changes. Maluk changes when a program, a config
+file or a release recipe changes. Coupling them means every shell tweak
+rebuilds the kernel and every kernel fix re-tags the distribution.
+
+Maluk pins a specific Malus release and builds on top of it. Upgrade the
+kernel deliberately, not accidentally.
+
+## What Maluk owns
+
+| Path | Purpose |
+| :--- | :--- |
+| `sysroot/` | The boot filesystem: `/README`, `/etc/motd`, `/etc/version` |
+| `programs/` | Ring-3 user programs written against the Malus syscall ABI |
+| `config/` | System identity and the kernel release this build pins |
+| `recipes/` | Image recipes: what goes into the BIOS and UEFI images |
+| `tools/` | Build scripts: fetch kernel, assemble images, verify boot |
+| `releases/` | Release notes for each Maluk version |
+
+## Quick start
+
+```sh
+./tools/build.sh              # fetch pinned Malus + assemble images
+./tools/verify.sh             # boot the result in QEMU, check transcript
+```
+
+Output: `dist/maluk.iso` (BIOS + UEFI El Torito) and `dist/maluk-uefi.img`.
+
+## Naming
+
+Malus → the kernel. Maluk → the system that speaks it. Same family, different
+job. If Malus is the engine, Maluk is the car.
+
+See [MALUK.md](MALUK.md) for the full system design.
