@@ -29,4 +29,6 @@ if ! "$PY" -c 'import pycdlib' 2>/dev/null; then
 fi
 
 "$PY" -c 'import pycdlib' || { echo "[setup] FATAL: pycdlib still not importable"; exit 1; }
+VER="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 echo "[setup] ready: $(cd "$ROOT" && pwd)/.venv/bin/python (pycdlib OK)"
+echo "[setup] Maluk revision: $VER  (if this looks old, run: git pull)"
