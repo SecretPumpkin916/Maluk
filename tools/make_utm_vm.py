@@ -109,7 +109,7 @@ def make_config(name: str, iso_name: str, uefi: bool) -> dict:
             "RemoteConnectionAllowed": False,
         }],
         "Sound": [],
-        "Backend": "qemu",
+        "Backend": "QEMU",
         "ConfigurationVersion": CONFIG_VERSION,
     }
 
