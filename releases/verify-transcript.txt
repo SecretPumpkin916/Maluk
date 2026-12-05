@@ -1,0 +1,8 @@
+[verify] PASS kernel banner
+[verify] PASS contract asserts
+[verify] PASS tier-2 self-check
+[verify] PASS shell
+[verify] PASS prompt
+[verify] PASS no fault
+[verify] PASS no panic
+[verify] ticks observed: 0

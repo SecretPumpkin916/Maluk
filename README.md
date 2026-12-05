@@ -52,4 +52,19 @@ Output: `dist/maluk.iso` (BIOS + UEFI El Torito) and `dist/maluk-uefi.img`.
 Malus → the kernel. Maluk → the system that speaks it. Same family, different
 job. If Malus is the engine, Maluk is the car.
 
+## UTM virtual machine
+
+`tools/make_utm_vm.py` builds a UTM 4.7.5 virtual machine bundle from the
+distribution image:
+
+```sh
+python3 tools/make_utm_vm.py dist/maluk.iso ~/Documents --name MalukVM
+# then quit and relaunch UTM: it scans its Documents library at startup
+```
+
+The bundle is a standard QEMU x86_64 VM with 512 MiB RAM, 2 cores, BIOS boot
+from an IDE CD-ROM, and a serial console.  The config is generated from UTM's
+own Swift Codable schema (`ConfigurationVersion=4`), so no GUI clicking is
+needed.  Restart UTM once after creating the bundle to add it to the library.
+
 See [MALUK.md](MALUK.md) for the full system design.
