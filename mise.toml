@@ -15,7 +15,9 @@ run = "./tools/setup.sh"
 
 [tasks.build]
 description = "Fetch pinned Malus kernel, build it and assemble Maluk images"
-depends = ["setup"]
+# build.sh calls setup.sh itself (and also injects venv onto PATH for the
+# kernel's own python3 calls), so no mise-level depends here — avoids a
+# duplicate setup line in the output.
 run = "./tools/build.sh"
 
 [tasks.run]

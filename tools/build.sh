@@ -20,6 +20,11 @@ echo "[maluk] kernel: $REPO @ $TAG"
 # --- host dependency: pycdlib lives in the project venv (PEP 668 safe) ---
 "$ROOT/tools/setup.sh"
 PY="$ROOT/.venv/bin/python"
+# The kernel's own build_iso.sh invokes bare `python3` for make_iso.py and
+# make_uefi_img.py (both need pycdlib).  Put our venv first on PATH so those
+# calls resolve to the venv interpreter too — otherwise a PEP 668 host fails
+# inside the kernel build with "pycdlib missing" before repack ever runs.
+export PATH="$ROOT/.venv/bin:$PATH"
 
 # --- fetch pinned kernel (local cache first, then clone) ---
 KDIR="$ROOT/build/malus"
