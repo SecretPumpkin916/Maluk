@@ -1,0 +1,58 @@
+# Maluk — one-command system build and boot.
+# Requires: qemu-system-x86_64, python3 + pycdlib, git.
+# The pinned kernel's own build script manages its Rust toolchain — we do not
+# declare [tools] rust here, or mise would install a second nightly and force
+# a full recompile of the kernel on every run.
+
+[env]
+QEMU = "qemu-system-x86_64"
+ISO = "{{config_root}}/dist/maluk.iso"
+UEFI_IMG = "{{config_root}}/dist/maluk-uefi.img"
+
+[tasks.build]
+description = "Fetch pinned Malus kernel, build it and assemble Maluk images"
+run = "./tools/build.sh"
+
+[tasks.run]
+description = "Boot Maluk in QEMU with a live serial console (Ctrl-C to exit)"
+depends = ["build"]
+run = """
+{{env.QEMU}} -m 512M -smp 2 -M q35 -display none -no-reboot \
+  -cdrom "{{env.ISO}}" -serial stdio
+"""
+
+[tasks.run-uefi]
+description = "Boot the UEFI image in QEMU with OVMF (experimental path)"
+depends = ["build"]
+run = """
+{{env.QEMU}} -m 512M -smp 2 -M q35 -display none -no-reboot \
+  -drive if=pflash,format=raw,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd \
+  -drive file="{{env.UEFI_IMG}},if=floppy,format=raw" -serial stdio
+"""
+
+[tasks.verify]
+description = "Boot the ISO headlessly and assert the system transcript"
+depends = ["build"]
+run = "./tools/verify.sh"
+
+[tasks.utm]
+description = "Regenerate the MalukVM UTM bundle into UTM's library"
+depends = ["build"]
+run = """
+python3 tools/make_utm_vm.py dist/maluk.iso \
+  "$HOME/Library/Containers/com.utmapp.UTM/Data/Documents" --name MalukVM
+"""
+
+[tasks.clean]
+description = "Remove fetched kernel and built images"
+run = "rm -rf build dist"
+
+[tasks.all]
+description = "Build, verify, and print the next-step hints"
+depends = ["build", "verify"]
+run = """
+echo 'OK: maluk.iso + maluk-uefi.img in dist/'
+echo 'boot:    mise run run'
+echo 'verify:  mise run verify'
+echo 'UTM:     mise run utm  (then quit/reopen UTM once)'
+"""

@@ -38,14 +38,23 @@ kernel deliberately, not accidentally.
 | `tools/` | Build scripts: fetch kernel, assemble images, verify boot |
 | `releases/` | Release notes for each Maluk version |
 
-## Quick start
+## Quick start (mise)
 
 ```sh
-./tools/build.sh              # fetch pinned Malus + assemble images
-./tools/verify.sh             # boot the result in QEMU, check transcript
+mise trust                    # once: trust this repo's mise.toml
+mise run build                # fetch pinned Malus + assemble images
+mise run run                  # boot in QEMU with a live serial console
+mise run verify               # headless boot + transcript assertions
+mise run utm                  # regenerate the MalukVM UTM bundle
+mise run all                  # build + verify + show next steps
 ```
 
-Output: `dist/maluk.iso` (BIOS + UEFI El Torito) and `dist/maluk-uefi.img`.
+`mise run run` rebuilds first (via `depends`), so the image is never stale.
+Ctrl-C exits the console. Output: `dist/maluk.iso` (BIOS + UEFI El Torito)
+and `dist/maluk-uefi.img`.
+
+The raw scripts (`tools/build.sh`, `tools/verify.sh`) still work directly if
+you do not use mise.
 
 ## Naming
 
