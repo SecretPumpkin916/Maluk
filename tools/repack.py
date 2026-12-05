@@ -14,7 +14,12 @@ import sys
 try:
     import pycdlib
 except ImportError:
-    sys.exit("pycdlib missing: pip install --user pycdlib")
+    sys.exit(
+        "[repack] FATAL: pycdlib not found in this Python environment.\n"
+        "[repack] install it with:\n"
+        "[repack]   python3 -m pip install --user pycdlib\n"
+        "[repack] (mise run build installs this automatically)"
+    )
 
 
 def collect_files(root: str):

@@ -17,6 +17,23 @@ REPO="$(grep -E '^repository = ' config/system.toml | head -1 | cut -d'"' -f2)"
 echo "[maluk] system: $(grep -E '^version = ' config/system.toml | head -1 | cut -d'"' -f2)"
 echo "[maluk] kernel: $REPO @ $TAG"
 
+# --- host dependency: pycdlib (ISO repack) ---
+# A fresh machine has Python but not pycdlib.  Install automatically so
+# "mise run build" works anywhere without a manual pip ritual.
+if ! python3 -c 'import pycdlib' 2>/dev/null; then
+    echo "[maluk] pycdlib missing, installing..."
+    if ! python3 -m pip install --user --quiet pycdlib 2>/dev/null; then
+        # Some Python builds (homebrew, venv) reject --user; try a plain install.
+        python3 -m pip install --quiet pycdlib || {
+            echo "[maluk] FATAL: cannot install pycdlib"
+            echo "[maluk] run manually: python3 -m pip install --user pycdlib"
+            exit 1
+        }
+    fi
+    python3 -c 'import pycdlib' || { echo "[maluk] FATAL: pycdlib still not importable"; exit 1; }
+    echo "[maluk] pycdlib installed"
+fi
+
 # --- fetch pinned kernel (local cache first, then clone) ---
 KDIR="$ROOT/build/malus"
 mkdir -p "$ROOT/build" "$ROOT/dist"

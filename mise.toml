@@ -9,8 +9,18 @@ QEMU = "qemu-system-x86_64"
 ISO = "{{config_root}}/dist/maluk.iso"
 UEFI_IMG = "{{config_root}}/dist/maluk-uefi.img"
 
+[tasks.setup]
+description = "Install host dependencies (pycdlib) needed by the ISO repacker"
+run = """
+python3 -c 'import pycdlib' 2>/dev/null && echo 'pycdlib already present' || {
+  echo 'installing pycdlib...'
+  python3 -m pip install --user pycdlib || python3 -m pip install pycdlib
+}
+"""
+
 [tasks.build]
 description = "Fetch pinned Malus kernel, build it and assemble Maluk images"
+depends = ["setup"]
 run = "./tools/build.sh"
 
 [tasks.run]
