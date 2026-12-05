@@ -28,6 +28,11 @@ depends = ["build"]
 # shell never sees them — typing appears to do nothing.
 run = "./tools/console.exp"
 
+[tasks.demo]
+description = "Auto-run shell commands headlessly (no typing needed)"
+depends = ["build"]
+run = "./tools/demo.exp"
+
 [tasks.console]
 description = "Alias for run — interactive serial console"
 depends = ["run"]

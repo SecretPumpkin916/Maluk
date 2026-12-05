@@ -1,0 +1,33 @@
+#!/usr/bin/env expect
+# Non-interactive shell demo: feeds commands to Maluk automatically.
+# Works even when the host terminal does not provide a persistent stdin.
+set timeout 30
+set root [file dirname [file dirname [file normalize $argv0]]]
+cd $root
+
+if {![file exists "dist/maluk.iso"]} {
+    puts "demo: run tools/build.sh first"
+    exit 1
+}
+
+spawn qemu-system-x86_64 -m 512M -smp 2 -M q35 -display none -no-reboot \
+    -cdrom dist/maluk.iso -serial stdio
+
+expect "malus> "
+
+foreach cmd {
+    {help}
+    {ls}
+    {cat /README}
+    {cat /config}
+    {version}
+    {uptime}
+    {ps}
+    {fork}
+} {
+    send -- "$cmd\r"
+    expect "malus> "
+}
+
+send -- "exit\r"
+expect eof

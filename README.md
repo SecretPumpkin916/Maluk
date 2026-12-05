@@ -46,6 +46,7 @@ mise run setup                # create .venv + install pycdlib, idempotent
 mise run build                # fetch pinned Malus + assemble images
 mise run run                  # boot in QEMU, interactive serial console
 mise run verify               # headless boot + transcript assertions
+mise run demo                 # auto-run shell commands, no typing needed
 mise run utm                  # regenerate the MalukVM UTM bundle
 mise run all                  # build + verify + show next steps
 ```
@@ -57,7 +58,9 @@ Python. It is idempotent and called automatically by `build` / `verify` / `utm`.
 Ctrl-C exits the console.  The console runs through `tools/console.exp`
 (expect): it puts the TTY in raw mode so keystrokes reach the guest's
 byte-at-a-time shell.  A plain `qemu -serial stdio` from a canonical-mode
-terminal will show the prompt but ignore your typing. Output: `dist/maluk.iso` (BIOS + UEFI El Torito)
+terminal will show the prompt but ignore your typing.  If your terminal
+does not provide persistent stdin at all, use `mise run demo` — it feeds
+every command automatically and prints the results. Output: `dist/maluk.iso` (BIOS + UEFI El Torito)
 and `dist/maluk-uefi.img`.
 
 The raw scripts (`tools/build.sh`, `tools/verify.sh`) still work directly if
