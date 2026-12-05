@@ -23,10 +23,9 @@ run = "./tools/build.sh"
 [tasks.run]
 description = "Boot Maluk in QEMU with a live serial console (Ctrl-C to exit)"
 depends = ["build"]
-run = """
-{{env.QEMU}} -m 512M -smp 2 -M q35 -display none -no-reboot \
-  -cdrom "{{env.ISO}}" -serial stdio
-"""
+# tools/run.sh uses `exec qemu ...` so terminal stdin reaches the guest COM1
+# directly.  Inline mise commands leave a shell layer that eats keystrokes.
+run = "./tools/run.sh"
 
 [tasks.run-uefi]
 description = "Boot the UEFI image in QEMU with OVMF (experimental path)"
