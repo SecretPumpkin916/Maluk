@@ -2,6 +2,8 @@
 
 **The system layer built on Malus.**
 
+License: GPL-3.0-only. See [LICENSE](LICENSE).
+
 Malus is the kernel. Maluk is the distribution: the filesystem layout, the
 user programs, the boot recipes and the release machinery that turn that
 kernel into something you can actually hold — a bootable image with a shell,
