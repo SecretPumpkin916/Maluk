@@ -17,22 +17,9 @@ REPO="$(grep -E '^repository = ' config/system.toml | head -1 | cut -d'"' -f2)"
 echo "[maluk] system: $(grep -E '^version = ' config/system.toml | head -1 | cut -d'"' -f2)"
 echo "[maluk] kernel: $REPO @ $TAG"
 
-# --- host dependency: pycdlib (ISO repack) ---
-# A fresh machine has Python but not pycdlib.  Install automatically so
-# "mise run build" works anywhere without a manual pip ritual.
-if ! python3 -c 'import pycdlib' 2>/dev/null; then
-    echo "[maluk] pycdlib missing, installing..."
-    if ! python3 -m pip install --user --quiet pycdlib 2>/dev/null; then
-        # Some Python builds (homebrew, venv) reject --user; try a plain install.
-        python3 -m pip install --quiet pycdlib || {
-            echo "[maluk] FATAL: cannot install pycdlib"
-            echo "[maluk] run manually: python3 -m pip install --user pycdlib"
-            exit 1
-        }
-    fi
-    python3 -c 'import pycdlib' || { echo "[maluk] FATAL: pycdlib still not importable"; exit 1; }
-    echo "[maluk] pycdlib installed"
-fi
+# --- host dependency: pycdlib lives in the project venv (PEP 668 safe) ---
+"$ROOT/tools/setup.sh"
+PY="$ROOT/.venv/bin/python"
 
 # --- fetch pinned kernel (local cache first, then clone) ---
 KDIR="$ROOT/build/malus"
@@ -50,7 +37,7 @@ fi
 export PATH="$HOME/.cargo/bin:$PATH"
 echo "[maluk] building kernel images (shell system variant)"
 # Maluk is a system: its default image includes the interactive shell.
-(cd "$KDIR" && python3 - <<'PY'
+(cd "$KDIR" && "$PY" - <<'PY'
 p = 'Cargo.toml'
 s = open(p).read().replace('default = []', 'default = ["shell_demo"]', 1)
 open(p, 'w').write(s)
@@ -60,7 +47,7 @@ PY
 
 # --- assemble the Maluk distribution image ---
 echo "[maluk] assembling distribution images"
-python3 "$ROOT/tools/repack.py" \
+"$PY" "$ROOT/tools/repack.py" \
     "$KDIR/malus.iso" "$KDIR/malus-uefi.img" "$ROOT" "$ROOT/dist"
 
 echo "[maluk] ready:"

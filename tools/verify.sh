@@ -4,6 +4,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+"$ROOT/tools/setup.sh"
+PY="$ROOT/.venv/bin/python"
+
 ISO="$ROOT/dist/maluk.iso"
 [ -f "$ISO" ] || { echo "[verify] run tools/build.sh first"; exit 1; }
 
@@ -12,7 +15,7 @@ rm -f "$LOG"
 timeout 12 qemu-system-x86_64 -m 128M -display none -no-reboot \
     -cdrom "$ISO" -serial file:"$LOG" >/dev/null 2>&1 || true
 
-python3 - "$LOG" <<'PY'
+"$PY" - "$LOG" <<'PY'
 import re, sys
 d = open(sys.argv[1], 'rb').read()
 checks = {

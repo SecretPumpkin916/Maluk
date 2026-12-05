@@ -42,7 +42,7 @@ kernel deliberately, not accidentally.
 
 ```sh
 mise trust                    # once: trust this repo's mise.toml
-mise run setup                # install host deps (pycdlib), idempotent
+mise run setup                # create .venv + install pycdlib, idempotent
 mise run build                # fetch pinned Malus + assemble images
 mise run run                  # boot in QEMU with a live serial console
 mise run verify               # headless boot + transcript assertions
@@ -50,8 +50,9 @@ mise run utm                  # regenerate the MalukVM UTM bundle
 mise run all                  # build + verify + show next steps
 ```
 
-`mise run setup` is idempotent and `build` calls it automatically too — a
-fresh machine needs no manual `pip` step.  `mise run run` rebuilds first (via
+`mise run setup` creates a project-local `.venv` and installs pycdlib there.
+This is PEP 668 safe — no `--break-system-packages`, no touching the system
+Python. It is idempotent and called automatically by `build` / `verify` / `utm`.  `mise run run` rebuilds first (via
 `depends`), so the image is never stale.
 Ctrl-C exits the console. Output: `dist/maluk.iso` (BIOS + UEFI El Torito)
 and `dist/maluk-uefi.img`.

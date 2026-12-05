@@ -10,13 +10,8 @@ ISO = "{{config_root}}/dist/maluk.iso"
 UEFI_IMG = "{{config_root}}/dist/maluk-uefi.img"
 
 [tasks.setup]
-description = "Install host dependencies (pycdlib) needed by the ISO repacker"
-run = """
-python3 -c 'import pycdlib' 2>/dev/null && echo 'pycdlib already present' || {
-  echo 'installing pycdlib...'
-  python3 -m pip install --user pycdlib || python3 -m pip install pycdlib
-}
-"""
+description = "Create .venv and install host deps (pycdlib) — PEP 668 safe"
+run = "./tools/setup.sh"
 
 [tasks.build]
 description = "Fetch pinned Malus kernel, build it and assemble Maluk images"
@@ -49,7 +44,8 @@ run = "./tools/verify.sh"
 description = "Regenerate the MalukVM UTM bundle into UTM's library"
 depends = ["build"]
 run = """
-python3 tools/make_utm_vm.py dist/maluk.iso \
+./tools/setup.sh
+.venv/bin/python tools/make_utm_vm.py dist/maluk.iso \
   "$HOME/Library/Containers/com.utmapp.UTM/Data/Documents" --name MalukVM
 """
 
