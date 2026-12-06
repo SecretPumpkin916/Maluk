@@ -32,7 +32,7 @@ def collect_files(root: str):
             out.append((full, rel))
     progs = os.path.join(root, "programs")
     for f in sorted(os.listdir(progs)):
-        if f.endswith((".s", ".bin")):
+        if f.endswith((".s", ".bin", ".elf")):
             out.append((os.path.join(progs, f), "programs/" + f))
     return out
 
