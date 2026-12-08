@@ -1,5 +1,9 @@
 # Maluk
 
+<p align="center">
+  <img src="assets/maluk.png" alt="Maluk mascot" width="320">
+</p>
+
 **The system layer built on Malus.**
 
 License: GPL-3.0-only. See [LICENSE](LICENSE).
